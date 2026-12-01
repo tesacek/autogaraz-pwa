@@ -96,7 +96,7 @@ function NotFound() {
         <h2 className="text-white font-semibold text-xl">Stránka nenalezena</h2>
         <p className="text-white/40 text-sm mt-1">Tato stránka neexistuje.</p>
       </div>
-      <a href="/public" className="btn-primary">
+      <a href="/" className="btn-primary">
         Zpět domů
       </a>
     </div>
@@ -110,7 +110,7 @@ function NotFound() {
 export default function App() {
   return (
     // BrowserRouter – HTML5 history API pro navigaci bez # v URL
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       {/* AppProvider poskytuje globální stav všem child komponentám */}
       <AppProvider>
         {/* Tmavé pozadí + grain texture pro celou app */}

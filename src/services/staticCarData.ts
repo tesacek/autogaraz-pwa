@@ -62,62 +62,38 @@ export const STATIC_MODELS: Record<string, CarModel[]> = {
     ],
 }
 
-const MODEL_IMAGES: Record<string, string> = {
-    'bmw:M3': 'https://source.unsplash.com/800x500/?BMW+M3+competition',
-    'bmw:M4': 'https://source.unsplash.com/800x500/?BMW+M4+coupe',
-    'bmw:M5': 'https://source.unsplash.com/800x500/?BMW+M5+sedan',
-    'bmw:M2': 'https://source.unsplash.com/800x500/?BMW+M2+coupe',
-    'bmw:3 Series': 'https://source.unsplash.com/800x500/?BMW+3+Series',
-    'bmw:5 Series': 'https://source.unsplash.com/800x500/?BMW+5+Series',
-    'bmw:7 Series': 'https://source.unsplash.com/800x500/?BMW+7+Series',
-    'bmw:X5': 'https://source.unsplash.com/800x500/?BMW+X5+SUV',
-    'bmw:X3': 'https://source.unsplash.com/800x500/?BMW+X3+SUV',
-    'bmw:X6': 'https://source.unsplash.com/800x500/?BMW+X6+SUV',
-    'bmw:X7': 'https://source.unsplash.com/800x500/?BMW+X7+luxury',
-    'bmw:i4': 'https://source.unsplash.com/800x500/?BMW+i4+electric',
-    'bmw:iX': 'https://source.unsplash.com/800x500/?BMW+iX+electric',
-    'bmw:Z4': 'https://source.unsplash.com/800x500/?BMW+Z4+roadster',
-    'bmw:4 Series': 'https://source.unsplash.com/800x500/?BMW+4+Series+coupe',
-    'bmw:8 Series': 'https://source.unsplash.com/800x500/?BMW+8+Series',
-    'bmw:1 Series': 'https://source.unsplash.com/800x500/?BMW+1+Series',
-    'bmw:2 Series': 'https://source.unsplash.com/800x500/?BMW+2+Series',
-    'mercedes-benz:C-Class': 'https://source.unsplash.com/800x500/?Mercedes+C+Class',
-    'mercedes-benz:E-Class': 'https://source.unsplash.com/800x500/?Mercedes+E+Class',
-    'mercedes-benz:S-Class': 'https://source.unsplash.com/800x500/?Mercedes+S+Class+luxury',
-    'mercedes-benz:A-Class': 'https://source.unsplash.com/800x500/?Mercedes+A+Class',
-    'mercedes-benz:GLC': 'https://source.unsplash.com/800x500/?Mercedes+GLC+SUV',
-    'mercedes-benz:GLE': 'https://source.unsplash.com/800x500/?Mercedes+GLE+SUV',
-    'mercedes-benz:G-Class': 'https://source.unsplash.com/800x500/?Mercedes+G+Class+AMG',
-    'mercedes-benz:AMG GT': 'https://source.unsplash.com/800x500/?Mercedes+AMG+GT+sports',
-    'mercedes-benz:CLA': 'https://source.unsplash.com/800x500/?Mercedes+CLA+coupe',
-    'mercedes-benz:CLS': 'https://source.unsplash.com/800x500/?Mercedes+CLS+sedan',
-    'mercedes-benz:GLA': 'https://source.unsplash.com/800x500/?Mercedes+GLA+SUV',
-    'mercedes-benz:GLS': 'https://source.unsplash.com/800x500/?Mercedes+GLS+luxury',
-    'mercedes-benz:SL': 'https://source.unsplash.com/800x500/?Mercedes+SL+roadster',
-    'mercedes-benz:EQS': 'https://source.unsplash.com/800x500/?Mercedes+EQS+electric',
-    'mercedes-benz:EQE': 'https://source.unsplash.com/800x500/?Mercedes+EQE+electric',
-    'audi:A4': 'https://source.unsplash.com/800x500/?Audi+A4+sedan',
-    'audi:A6': 'https://source.unsplash.com/800x500/?Audi+A6+sedan',
-    'audi:A3': 'https://source.unsplash.com/800x500/?Audi+A3+sportback',
-    'audi:A5': 'https://source.unsplash.com/800x500/?Audi+A5+coupe',
-    'audi:A7': 'https://source.unsplash.com/800x500/?Audi+A7+sportback',
-    'audi:A8': 'https://source.unsplash.com/800x500/?Audi+A8+luxury',
-    'audi:Q3': 'https://source.unsplash.com/800x500/?Audi+Q3+SUV',
-    'audi:Q5': 'https://source.unsplash.com/800x500/?Audi+Q5+SUV',
-    'audi:Q7': 'https://source.unsplash.com/800x500/?Audi+Q7+SUV',
-    'audi:Q8': 'https://source.unsplash.com/800x500/?Audi+Q8+SUV',
-    'audi:RS6': 'https://source.unsplash.com/800x500/?Audi+RS6+Avant',
-    'audi:RS3': 'https://source.unsplash.com/800x500/?Audi+RS3+sportback',
-    'audi:RS4': 'https://source.unsplash.com/800x500/?Audi+RS4+Avant',
-    'audi:RS7': 'https://source.unsplash.com/800x500/?Audi+RS7+sportback',
-    'audi:R8': 'https://source.unsplash.com/800x500/?Audi+R8+V10+supercar',
-    'audi:TT': 'https://source.unsplash.com/800x500/?Audi+TT+coupe',
-    'audi:e-tron GT': 'https://source.unsplash.com/800x500/?Audi+e-tron+GT+electric',
+// ─── OBRÁZEK MODELU ──────────────────────────────────────────────────────────
+// Dřív se používalo source.unsplash.com, které Unsplash v roce 2024 vypnul
+// (obrázky se nenačítaly). Teď generujeme vlastní SVG ilustraci v barvách značky:
+// funguje offline, nic se nestahuje a nejsou s ní licenční problémy.
+
+const BRAND_COLORS: Record<string, [string, string]> = {
+    'mercedes-benz': ['#1c2330', '#6b7a8f'],
+    'bmw':           ['#0b1f3a', '#1c69d4'],
+    'audi':          ['#2a0d0f', '#bb0a30'],
+}
+
+function escapeXml(text: string): string {
+    return text.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c] as string))
 }
 
 export function getModelImage(makeId: string, modelName: string): string {
-    return MODEL_IMAGES[`${makeId}:${modelName}`]
-        ?? `https://source.unsplash.com/800x500/?${encodeURIComponent(makeId + ' ' + modelName + ' car')}`
+    const [dark, accent] = BRAND_COLORS[makeId] ?? ['#141414', '#c9a84c']
+    const label = escapeXml(modelName.toUpperCase())
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+<defs>
+<radialGradient id="g" cx="70%" cy="20%" r="90%"><stop offset="0" stop-color="${accent}" stop-opacity=".55"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+<linearGradient id="f" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+</defs>
+<rect width="800" height="500" fill="url(#g)"/>
+<text x="400" y="190" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="150" fill="#fff" fill-opacity=".07" letter-spacing="8">${label}</text>
+<ellipse cx="400" cy="372" rx="300" ry="16" fill="#000" fill-opacity=".45"/>
+<path d="M120 340c0-28 14-44 44-52l96-22 70-50c20-14 40-20 66-20h120c30 0 52 10 74 28l58 46 68 12c34 6 54 24 54 58H120z" fill="url(#f)" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+<path d="M348 222l-46 44h132v-52h-50c-14 0-26 2-36 8zm104-8v52h124l-48-38c-12-10-24-14-40-14h-36z" fill="#fff" fill-opacity=".12"/>
+<circle cx="250" cy="344" r="46" fill="#0a0a0a" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><circle cx="250" cy="344" r="20" fill="${accent}" fill-opacity=".6"/>
+<circle cx="560" cy="344" r="46" fill="#0a0a0a" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><circle cx="560" cy="344" r="20" fill="${accent}" fill-opacity=".6"/>
+</svg>`
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
 export function getStaticYears(_makeId: string, modelName: string): number[] {

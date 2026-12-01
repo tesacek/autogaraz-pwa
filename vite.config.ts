@@ -17,8 +17,21 @@ export default defineConfig({
         display: 'standalone',
         icons: [
           { src: '/icons/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),
-  ],
+  ],  build: {
+    rollupOptions: {
+      output: {
+        // Firebase a React do samostatných chunků → menší hlavní bundle, lepší cache
+        manualChunks: {
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/analytics'],
+          react: ['react', 'react-dom', 'react-router-dom'],
+        },
+      },
+    },
+  },
 })

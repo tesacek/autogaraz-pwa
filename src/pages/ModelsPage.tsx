@@ -13,7 +13,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
-import { getModels } from '../services/carQueryApi'
+import { getModels, getYears, getMakeDisplay } from '../services/carQueryApi'
 import type { CarModel } from '../types'
 import {
   PageHeader,
@@ -43,9 +43,7 @@ export function ModelsPage() {
   const [searchQuery, setSearchQuery] = useState('')
 
   // Název značky z URL pro zobrazení
-  const makeDisplay = makeId
-    ? makeId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-')
-    : ''
+  const makeDisplay = getMakeDisplay(makeId)
 
   // Načtení modelů z API
   const loadModels = async () => {
@@ -180,7 +178,6 @@ export function ModelsPage() {
 
 import { useState as useYearsState, useEffect as useYearsEffect } from 'react'
 import { useParams as useYearsParams, useNavigate as useYearsNavigate } from 'react-router-dom'
-import { getYears } from '../services/carQueryApi'
 import {
   PageHeader as YearsPageHeader,
   PageLoading as YearsPageLoading,
@@ -197,9 +194,7 @@ export function YearsPage() {
   const [error, setError] = useYearsState<string | null>(null)
 
   const decodedModelName = modelName ? decodeURIComponent(modelName) : ''
-  const makeDisplay = makeId
-    ? makeId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-')
-    : ''
+  const makeDisplay = getMakeDisplay(makeId)
 
   const loadYears = async () => {
     if (!makeId || !decodedModelName) return

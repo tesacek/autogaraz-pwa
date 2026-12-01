@@ -1,179 +1,95 @@
-#  AutoGaráž — PWA aplikace
+# AutoGaráž
 
-Prémiová mobilní PWA aplikace pro prohlížení, ukládání a porovnávání automobilů značek Mercedes-Benz, BMW a Audi.
+Mobilní PWA aplikace pro prohlížení specifikací prémiových aut (Mercedes-Benz, BMW, Audi). Oblíbená auta si můžeš uložit, poskládat si vlastní garáž a auta v ní porovnat. Aplikace se dá nainstalovat na plochu telefonu a katalog funguje i offline.
 
-## Stack
+**Živá verze:** [autogaraz-pwa.web.app](https://autogaraz-pwa.web.app)
 
-- **React 18** + **TypeScript** + **Vite**
-- **Tailwind CSS** s vlastní tmavou paletou
-- **React Router v6**
-- **Firebase v10** (Firestore real-time databáze)
-- **PWA** (Service Worker, offline mód, installable)
-- **CarQuery API** (zdarma data o autech)
-- **Framer Motion** / CSS animace
+<p align="center">
+  <img src="docs/screenshots/domu.jpg" width="200" alt="Domovská obrazovka s výběrem značky">
+  <img src="docs/screenshots/modely.jpg" width="200" alt="Seznam modelů BMW s vyhledáváním">
+  <img src="docs/screenshots/vybavy.jpg" width="200" alt="Výbavy Audi RS6 pro rok 2023">
+  <img src="docs/screenshots/detail.jpg" width="200" alt="Detail BMW M3 Competition se specifikacemi">
+</p>
 
----
+## Co umí
 
-##  Instalace a spuštění
+- **Katalog** 50 modelů tří značek: značka → model → ročník → výbava → detail.
+- **Detail auta**: výkon v PS i kW, točivý moment, zrychlení 0–100, maximální rychlost, spotřeba, převodovka, pohon a rozměry.
+- **Oblíbená a garáž**: uložení aut do účtu (Firebase Firestore) a porovnání dvou aut vedle sebe.
+- **Účet**: přihlášení přes Google nebo e-mail a heslo (Firebase Auth). Data má každý uživatel oddělená.
+- **PWA**: instalace na plochu, offline katalog díky service workeru (Workbox), tmavý a světlý režim.
+
+## Technologie
+
+| Oblast | Použito |
+|---|---|
+| Frontend | React 18, TypeScript, React Router 6 |
+| Styl | Tailwind CSS, Framer Motion, ikony Lucide |
+| Build | Vite, vite-plugin-pwa (Workbox) |
+| Backend | Firebase Auth, Cloud Firestore, Firebase Hosting |
+| Mobil | Capacitor (Android / iOS obal) |
+
+## Jak to funguje
+
+Data o autech jsou ručně připravená sada specifikací v [`src/services/staticCarData.ts`](src/services/staticCarData.ts). Původně aplikace tahala data z veřejných API (CarQuery, NHTSA), jenže ta byla pomalá, neměla evropské specifikace a často padala. Statická data jsou rychlá, fungují offline a jsou v metrických jednotkách.
+
+Uživatelská data se ukládají do Firestore pod `users/{uid}/favorites` a `users/{uid}/garage` a synchronizují se v reálném čase.
+
+```
+src/
+├── components/      # BottomNav, sdílené UI komponenty
+├── context/         # AppContext: přihlášení, oblíbená, garáž, téma, toasty
+├── lib/firebase.ts  # inicializace Firebase
+├── pages/           # Home, Models/Years, Trims, CarDetail, Favorites, Garage, Settings
+└── services/        # data aut, Firestore CRUD, autentizace
+```
+
+## Spuštění
+
+Potřebuješ Node.js 18 nebo novější.
 
 ```bash
-# 1. Instalace závislostí
 npm install
-
-# 2. Spuštění vývojového serveru
-npm run dev
-
-# 3. Build pro produkci
-npm run build
-
-# 4. Preview produkčního buildu
-npm run preview
+npm run dev        # vývojový server na http://localhost:5173
+npm run build      # produkční build do dist/
+npm run preview    # náhled produkčního buildu
 ```
 
----
+### Vlastní Firebase projekt
 
-##  Firebase Setup (POVINNÉ)
+Aplikace je napojená na můj Firebase projekt. Pokud si ji chceš rozjet s vlastním:
 
-Bez Firebase nastavení nebude ukládání fungovat. Data nebudou persistovat.
+1. Ve [Firebase Console](https://console.firebase.google.com) vytvoř projekt a přidej webovou aplikaci.
+2. Zapni **Authentication** (Google a E-mail/heslo) a **Cloud Firestore**.
+3. Konfiguraci vlož do [`src/lib/firebase.ts`](src/lib/firebase.ts). Webový `apiKey` Firebase není tajný, přístup k datům hlídají pravidla Firestore.
+4. Nastav pravidla tak, aby každý viděl jen svoje data:
 
-### Krok 1: Vytvořte Firebase projekt
-1. Jděte na [https://console.firebase.google.com](https://console.firebase.google.com)
-2. Klikněte **"Add project"** → pojmenujte `autogaraz`
-3. Vypněte Google Analytics (volitelné)
-
-### Krok 2: Přidejte Web aplikaci
-1. V Project Overview klikněte **"</>"** (Web app)
-2. Pojmenujte `AutoGaráž Web`
-3. **Zkopírujte** config objekt
-
-### Krok 3: Aktivujte Firestore
-1. V levém menu: **Build → Firestore Database**
-2. Klikněte **"Create database"**
-3. Vyberte **"Start in test mode"** (pro vývoj)
-4. Vyberte region (např. `europe-west1`)
-
-### Krok 4: Nahraďte config v kódu
-Otevřete `src/lib/firebase.ts` a nahraďte:
-
-```typescript
-const firebaseConfig = {
-  apiKey: "VAŠE-API-KEY",
-  authDomain: "VÁŠE-PROJECT.firebaseapp.com",
-  projectId: "VÁŠE-PROJECT-ID",
-  storageBucket: "VÁŠE-PROJECT.appspot.com",
-  messagingSenderId: "VAŠE-SENDER-ID",
-  appId: "VAŠE-APP-ID",
-}
-```
-
-### Firestore Security Rules (produkce)
-V Firebase Console → Firestore → Rules:
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      // Pro vývoj – v produkci přidat autentizaci!
-      allow read, write: if true;
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
     }
   }
 }
 ```
 
----
+5. Nasazení: `npm run build && npx firebase-tools deploy --only hosting`
 
-
-
-##  Struktura projektu
-
-```
-autogaraz/
-├── public/
-│   └── icons/              # PWA ikony
-│       ├── favicon.svg
-│       ├── icon-192.png    ← VYTVOŘIT
-│       └── icon-512.png    ← VYTVOŘIT
-├── src/
-│   ├── context/
-│   │   └── AppContext.tsx  # Globální stav (theme, favorites, garage)
-│   ├── lib/
-│   │   └── firebase.ts     # Firebase inicializace ← NASTAVIT
-│   ├── pages/
-│   │   ├── HomePage.tsx    # Brand karty (Merc, BMW, Audi)
-│   │   ├── ModelsPage.tsx  # Seznam modelů + YearsPage
-│   │   ├── TrimsPage.tsx   # Seznam výbav
-│   │   ├── CarDetailPage.tsx # Plné specifikace + ukládání
-│   │   ├── FavoritesPage.tsx # Oblíbená auta
-│   │   ├── GaragePage.tsx  # Garáž + porovnání
-│   │   └── SettingsPage.tsx # Nastavení / dark mode
-│   ├── services/
-│   │   ├── carQueryApi.ts  # CarQuery API volání
-│   │   └── firebaseService.ts # Firestore CRUD operace
-│   ├── components/
-│   │   ├── BottomNav.tsx   # Fixní spodní navigace
-│   │   └── ui/index.tsx    # Sdílené UI komponenty
-│   ├── types/index.ts      # TypeScript typy
-│   ├── App.tsx             # Router + layout
-│   ├── main.tsx            # Entry point
-│   └── index.css           # Globální styly + Tailwind
-├── index.html
-├── package.json
-├── vite.config.ts          # PWA plugin konfigurace
-├── tailwind.config.js      # Vlastní paleta a fonty
-└── tsconfig.json
-```
-
----
-
-##  CarQuery API
-
-Aplikace používá [CarQuery API](http://www.carqueryapi.com/api/0.3/) – zdarma, bez API klíče.
-
-| Endpoint | Popis |
-|----------|-------|
-| `?cmd=getMakes` | Všechny výrobce |
-| `?cmd=getModels&make=bmw` | Modely BMW |
-| `?cmd=getYears&make=bmw&model=3+Series` | Dostupné roky |
-| `?cmd=getTrims&make=bmw&model=3+Series&year=2022` | Výbavy |
-| `?cmd=getVehicle&id=<id>` | Plné specifikace |
-
-**CORS:** API funguje bez CORS proxy. Při problémech je v kódu fallback na `allorigins.win` proxy.
-
-**Převod MPG → l/100km:** `l100km = 235.215 / mpg` (viz `carQueryApi.ts`)
-
----
-
-##  Design systém
+## Design
 
 | Token | Hodnota | Použití |
-|-------|---------|---------|
-| `garage-bg` | `#0a0a0a` | Pozadí stránky |
-| `garage-surface` | `#141414` | Karty |
-| `garage-elevated` | `#1e1e1e` | Zvýšené elementy |
-| `accent-gold` | `#c9a84c` | Primární akcent |
-| `accent-gold-light` | `#e8c76a` | Hover stavy |
-| Font display | Bebas Neue | Nadpisy |
-| Font body | DM Sans | Text |
-| Font mono | JetBrains Mono | Specifikace |
+|---|---|---|
+| `garage-bg` | `#0a0a0a` | pozadí |
+| `garage-surface` | `#141414` | karty |
+| `accent-gold` | `#c9a84c` | primární akcent |
+| Bebas Neue | | nadpisy |
+| DM Sans | | text |
+| JetBrains Mono | | čísla a specifikace |
 
----
+## Autor
 
-##  Produkční build
+Tomáš Kubíček · [GitHub](https://github.com/tesacek) · [LinkedIn](https://www.linkedin.com/in/tom%C3%A1%C5%A1-kub%C3%AD%C4%8Dek-bb9385278)
 
-```bash
-npm run build
-```
-
-Výstup je v `/dist`. Obsahuje:
-- Komprimované JS/CSS bundles
-- Service Worker s Workbox cache
-- PWA manifest
-- Precached assets pro offline mód
-
-Pro deployment doporučujeme **Vercel** nebo **Firebase Hosting**:
-```bash
-# Firebase Hosting
-npm install -g firebase-tools
-firebase init hosting
-firebase deploy
-```
+Aplikaci jsem stavěl s pomocí AI nástrojů. Návrh, rozhodnutí a testování jsou moje.
