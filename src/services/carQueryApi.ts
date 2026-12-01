@@ -35,6 +35,13 @@ export const STATIC_MAKES: CarMake[] = [
   { make_id: 'audi',          make_display: 'Audi',          make_is_common: '1', make_country: 'Germany' },
 ]
 
+/** Zobrazovaný název značky z URL id (bmw → BMW, mercedes-benz → Mercedes-Benz) */
+export function getMakeDisplay(makeId: string | undefined): string {
+  if (!makeId) return ''
+  return STATIC_MAKES.find(m => m.make_id === makeId)?.make_display
+      ?? makeId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-')
+}
+
 // ─── VEŘEJNÉ FUNKCE ──────────────────────────────────────────────────────────
 
 export async function getMakes(): Promise<CarMake[]> {
@@ -91,16 +98,4 @@ export async function getVehicle(modelId: string): Promise<CarVehicle | null> {
   const modelName = modelNameParts.join(' ')
 
   return getStaticVehicle(makeId, modelName, year, isNaN(index) ? 0 : index)
-}
-
-export function getBrandImageUrl(makeId: string, modelName?: string): string {
-  const queries: Record<string, string> = {
-    'mercedes-benz': 'mercedes-benz car luxury',
-    'bmw': 'bmw car sport',
-    'audi': 'audi car germany',
-  }
-  const query = modelName
-      ? `${makeId} ${modelName} car`
-      : queries[makeId.toLowerCase()] ?? 'luxury car'
-  return `https://source.unsplash.com/800x500/?${encodeURIComponent(query)}`
 }

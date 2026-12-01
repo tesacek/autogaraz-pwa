@@ -8,7 +8,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ChevronRight, Zap, Gauge } from 'lucide-react'
-import { getTrims, psToKw, mpgToL100km } from '../services/carQueryApi'
+import { getTrims, psToKw, mpgToL100km, getMakeDisplay } from '../services/carQueryApi'
 import type { CarTrim } from '../types'
 import {
   PageHeader,
@@ -30,9 +30,7 @@ export function TrimsPage() {
   const [error, setError] = useState<string | null>(null)
 
   const decodedModelName = modelName ? decodeURIComponent(modelName) : ''
-  const makeDisplay = makeId
-    ? makeId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-')
-    : ''
+  const makeDisplay = getMakeDisplay(makeId)
 
   const loadTrims = async () => {
     if (!makeId || !decodedModelName || !year) return

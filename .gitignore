@@ -1,0 +1,27 @@
+# Závislosti
+node_modules/
+
+# Buildy
+dist/
+dev-dist/
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# Capacitor nativní buildy
+android/app/build/
+ios/App/build/
+
+# Prostředí a lokální nastavení
+.env
+.env.*
+!.env.example
+
+# Systém a editory
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
